@@ -51,6 +51,7 @@ import type {
 } from "src/schemes";
 import { getSignatureParams } from "src/utils/signature";
 import { MyInvoisError } from "src/utils/error-handler";
+import { BadRequestError } from "src/types";
 
 export async function getRecentDocuments(
   query: GetRecentDocumentsRequestQuery
@@ -227,6 +228,34 @@ export async function cancelDocument(
   }
 }
 
+/**
+ * Pick the document version (`InvoiceTypeCode/@listVersionID`) for a submission.
+ *
+ * - `1.0` — unsigned (sign=false)
+ * - `1.1` — signed, normal submission (sign=true)
+ * - `1.3` — signed e-Invoice SVDP disclosure (sign=true&svdp=true). Same structure as
+ *   1.1; LHDN Specific Guideline §17.5 forbids using it outside the SVDP, so it is only
+ *   ever chosen when the caller asks for it explicitly. We never use 1.2 (unsigned SVDP),
+ *   so svdp without sign is rejected instead of silently sending an unsigned document.
+ *
+ * The library types only list "1.0" | "1.1"; scripts/patch-myinvois.mjs makes its
+ * signing branch run for "1.3" as well, hence the cast.
+ */
+function resolveDocumentVersion(query: {
+  sign?: boolean;
+  svdp?: boolean;
+}): "1.0" | "1.1" {
+  if (query.svdp) {
+    if (!query.sign) {
+      throw new BadRequestError(
+        "svdp=true requires sign=true: SVDP version 1.3 documents must be digitally signed."
+      );
+    }
+    return "1.3" as "1.1";
+  }
+  return query.sign ? "1.1" : "1.0";
+}
+
 export async function submitInvoices(
   query: SubmitInvoiceDocumentsQuery,
   body: SubmitInvoiceDocumentsBody
@@ -240,6 +269,7 @@ export async function submitInvoices(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -254,7 +284,7 @@ export async function submitInvoices(
       }
       let _doc = await createDocumentSubmissionItemFromInvoice(
         doc as CreateInvoiceDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -287,6 +317,7 @@ export async function submitCreditNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -300,7 +331,7 @@ export async function submitCreditNotes(
       }
       let _doc = await createDocumentSubmissionItemFromCreditNote(
         doc as CreateCreditNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -332,6 +363,7 @@ export async function submitDebitNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -347,7 +379,7 @@ export async function submitDebitNotes(
 
       let _doc = await createDocumentSubmissionItemFromDebitNote(
         doc as CreateDebitNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -379,6 +411,7 @@ export async function submitRefundNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -393,7 +426,7 @@ export async function submitRefundNotes(
       }
       let _doc = await createDocumentSubmissionItemFromRefundNote(
         doc as CreateRefundNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -425,6 +458,7 @@ export async function submitSelfBilledInvoices(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -439,7 +473,7 @@ export async function submitSelfBilledInvoices(
       }
       let _doc = await createDocumentSubmissionItemFromSelfBilledInvoice(
         doc as CreateSelfBilledInvoiceDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -471,6 +505,7 @@ export async function submitSelfBilledCreditNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -485,7 +520,7 @@ export async function submitSelfBilledCreditNotes(
       }
       let _doc = await createDocumentSubmissionItemFromSelfBilledCreditNote(
         doc as CreateSelfBilledCreditNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -517,6 +552,7 @@ export async function submitSelfBilledDebitNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -531,7 +567,7 @@ export async function submitSelfBilledDebitNotes(
       }
       let _doc = await createDocumentSubmissionItemFromSelfBilledDebitNote(
         doc as CreateSelfBilledDebitNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }
@@ -563,6 +599,7 @@ export async function submitSelfBilledRefundNotes(
 
   const taxpayerTIN = query.taxpayerTIN;
   const _documents = body.documents;
+  const version = resolveDocumentVersion(query);
   try {
     let signature: SignatureParams | undefined;
     if (query.sign) {
@@ -577,7 +614,7 @@ export async function submitSelfBilledRefundNotes(
       }
       let _doc = await createDocumentSubmissionItemFromSelfBilledRefundNote(
         doc as CreateSelfBilledRefundNoteDocumentParams,
-        signature ? "1.1" : "1.0"
+        version
       );
       documents.push(_doc);
     }

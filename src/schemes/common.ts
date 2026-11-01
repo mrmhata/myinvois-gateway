@@ -22,6 +22,15 @@ export const SignScheme = Type.Object({
     })
   ),
 });
+export const SvdpScheme = Type.Object({
+  svdp: Type.Optional(
+    Type.Boolean({
+      default: false,
+      description:
+        "Submit as an e-Invoice SVDP (Special Voluntary Disclosure Programme) document, version `1.3`. Requires `sign=true`. Only for disclosures under the SVDP (valid until 31 Dec 2027) — must not be used for normal submissions. Default is `false` (normal `1.1`).",
+    })
+  ),
+});
 export const TaxpayerTINScheme = Type.Object({
   taxpayerTIN: Type.Optional(
     Type.String({

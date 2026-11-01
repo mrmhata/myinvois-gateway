@@ -12,6 +12,7 @@ import {
   PeriodSchema,
   PrepaidPaymentSchema,
   SignScheme,
+  SvdpScheme,
   SupplierSchema,
   TaxpayerTINScheme,
   TaxTotalSchema,
@@ -182,6 +183,7 @@ export const SubmitSelfBilledCreditNoteDocumentsQueryScheme = Type.Composite([
   TaxpayerTINScheme, // Taxpayer TIN of the issuer (Buyer)
   DryRunScheme,
   SignScheme,
+  SvdpScheme,
 ]);
 
 export type SubmitSelfBilledCreditNoteDocumentsQuery = Static<

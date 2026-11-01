@@ -93,6 +93,18 @@ const EDITS = [
     replacement: 'SigningTime: [{ _: signingTime.toISOString().replace(/\\.\\d{3}Z$/, "Z") }]',
     count: 1,
   },
+  {
+    // SVDP — e-Invoice SVDP version 1.3 = struktur 1.1 + tandatangan wajib (SDK MyInvois,
+    // nota keluaran 8 Julai 2026). Library cuma jalankan blok tandatangan bila
+    // version === "1.1", jadi "1.3" akan keluar TANPA tandatangan. Benarkan "1.3" masuk
+    // blok yang sama. Gateway hanya hantar "1.3" bila query svdp=true&sign=true
+    // (resolveDocumentVersion() dalam documents.service.ts). Kita tak guna 1.2.
+    // 8 occurrences = 8 jenis dokumen.
+    anchor: 'if (version === "1.1") {',
+    replacement: 'if (version === "1.1" || version === "1.3") {',
+    count: 8,
+    global: true,
+  },
 ];
 
 // Guard assertions run per file after all edits.
@@ -104,6 +116,7 @@ const MUST_CONTAIN = [
   'Target: "signature",',
   "QualifyingProperties: [",
   'signingTime.toISOString().replace(/\\.\\d{3}Z$/, "Z")',
+  'if (version === "1.1" || version === "1.3") {',
 ];
 
 const MUST_NOT_CONTAIN = [

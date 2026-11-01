@@ -12,6 +12,7 @@ import {
   PeriodSchema,
   PrepaidPaymentSchema,
   SignScheme,
+  SvdpScheme,
   SupplierSchema,
   TaxpayerTINScheme,
   TaxTotalSchema,
@@ -174,6 +175,7 @@ export const SubmitRefundNoteDocumentsQueryScheme = Type.Composite([
   TaxpayerTINScheme,
   DryRunScheme,
   SignScheme,
+  SvdpScheme,
 ]);
 
 export type SubmitRefundNoteDocumentsQuery = Static<
