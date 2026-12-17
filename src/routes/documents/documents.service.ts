@@ -51,7 +51,6 @@ import type {
 } from "src/schemes";
 import { getSignatureParams } from "src/utils/signature";
 import { MyInvoisError } from "src/utils/error-handler";
-import { BadRequestError } from "src/types";
 
 export async function getRecentDocuments(
   query: GetRecentDocumentsRequestQuery
@@ -233,25 +232,22 @@ export async function cancelDocument(
  *
  * - `1.0` — unsigned (sign=false)
  * - `1.1` — signed, normal submission (sign=true)
- * - `1.3` — signed e-Invoice SVDP disclosure (sign=true&svdp=true). Same structure as
- *   1.1; LHDN Specific Guideline §17.5 forbids using it outside the SVDP, so it is only
- *   ever chosen when the caller asks for it explicitly. We never use 1.2 (unsigned SVDP),
- *   so svdp without sign is rejected instead of silently sending an unsigned document.
+ * - `1.2` — unsigned e-Invoice SVDP disclosure (svdp=true, sign=false). Same structure as 1.0;
+ *   for environments without a digital certificate (e.g. sandbox/demo).
+ * - `1.3` — signed e-Invoice SVDP disclosure (sign=true&svdp=true). Same structure as 1.1.
+ *
+ * LHDN Specific Guideline §17.5 forbids the SVDP versions outside the SVDP, so they are only
+ * ever chosen when the caller asks for svdp=true explicitly.
  *
  * The library types only list "1.0" | "1.1"; scripts/patch-myinvois.mjs makes its
- * signing branch run for "1.3" as well, hence the cast.
+ * signing branch run for "1.3" as well (1.2 stays unsigned), hence the casts.
  */
 function resolveDocumentVersion(query: {
   sign?: boolean;
   svdp?: boolean;
 }): "1.0" | "1.1" {
   if (query.svdp) {
-    if (!query.sign) {
-      throw new BadRequestError(
-        "svdp=true requires sign=true: SVDP version 1.3 documents must be digitally signed."
-      );
-    }
-    return "1.3" as "1.1";
+    return query.sign ? ("1.3" as "1.1") : ("1.2" as "1.0");
   }
   return query.sign ? "1.1" : "1.0";
 }

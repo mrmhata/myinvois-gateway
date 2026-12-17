@@ -108,7 +108,7 @@ Detailed instructions on how to prepare your credentials (e.g., format requireme
 
 Please refer to this file for guidance on preparing your key and certificate content.
 
-## Document Version (1.0 / 1.1 / 1.3 SVDP)
+## Document Version (1.0 / 1.1 / 1.2 / 1.3 SVDP)
 
 The `listVersionID` of each submitted document is chosen per request by the query string on the
 eight `POST /documents/submit/*` endpoints:
@@ -117,17 +117,18 @@ eight `POST /documents/submit/*` endpoints:
 |---|---|---|
 | (none) / `sign=false` | `1.0` | No |
 | `sign=true` | `1.1` | Yes |
+| `svdp=true` (no `sign`) | `1.2` (e-Invoice SVDP) | No |
 | `sign=true&svdp=true` | `1.3` (e-Invoice SVDP) | Yes |
 
 - **`svdp=true` is only for disclosures under the e-Invoice Special Voluntary Disclosure Programme**
   (IRBM e-Invoice Specific Guideline §17, valid until 31 December 2027). §17.5 forbids using the SVDP
   versions for normal submissions, so the caller must ask for it explicitly per document.
-- `svdp=true` without `sign=true` is rejected with HTTP 400. Version 1.2 (unsigned SVDP) is not supported.
+- Use `1.2` only where no digital certificate is available (e.g. sandbox/demo); production with a certificate uses `1.3`.
 - Requests without `svdp` behave exactly as before.
 
 `myinvois-client` only runs its signing block for `version === "1.1"`. `scripts/patch-myinvois.mjs`
 (run in the Docker build) extends that check to `"1.3"`; without the patch a 1.3 document would be
-sent unsigned.
+sent unsigned. `"1.2"` is intentionally left out of the signing block.
 
 ## Running the Application
 

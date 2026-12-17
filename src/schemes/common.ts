@@ -27,7 +27,7 @@ export const SvdpScheme = Type.Object({
     Type.Boolean({
       default: false,
       description:
-        "Submit as an e-Invoice SVDP (Special Voluntary Disclosure Programme) document, version `1.3`. Requires `sign=true`. Only for disclosures under the SVDP (valid until 31 Dec 2027) — must not be used for normal submissions. Default is `false` (normal `1.1`).",
+        "Submit as an e-Invoice SVDP (Special Voluntary Disclosure Programme) document: version `1.3` with `sign=true`, version `1.2` (unsigned) without. Only for disclosures under the SVDP (valid until 31 Dec 2027) — must not be used for normal submissions. Default is `false` (normal `1.0` / `1.1`).",
     })
   ),
 });

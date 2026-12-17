@@ -98,7 +98,8 @@ const EDITS = [
     // nota keluaran 8 Julai 2026). Library cuma jalankan blok tandatangan bila
     // version === "1.1", jadi "1.3" akan keluar TANPA tandatangan. Benarkan "1.3" masuk
     // blok yang sama. Gateway hanya hantar "1.3" bila query svdp=true&sign=true
-    // (resolveDocumentVersion() dalam documents.service.ts). Kita tak guna 1.2.
+    // (resolveDocumentVersion() dalam documents.service.ts). 1.2 (SVDP tanpa sijil,
+    // sandbox/demo) sengaja TIDAK masuk blok ini — ia keluar tanpa tandatangan.
     // 8 occurrences = 8 jenis dokumen.
     anchor: 'if (version === "1.1") {',
     replacement: 'if (version === "1.1" || version === "1.3") {',
